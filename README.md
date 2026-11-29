@@ -53,7 +53,7 @@ zgłaszający rozwiązuje sam z pomocą asystenta AI, a technik dostaje zgłosze
 - publiczna strona `/status`: wersja frontendu i backendu, rewizja, region, stan bazy i asystenta;
 - pulpit SLA dla technika i administratora (`/dashboard`, 7/30/90 dni): zgłoszenia zagrożone i po terminie z odliczaniem, zgodność z SLA liczona z zakończonych, MTTR, trend utworzonych i rozwiązanych, otwarte według priorytetu, obciążenie techników, odpowiedzi asystenta AI;
 - w toku przed v1.0.0: oś historii zgłoszenia (#139).
-
+www.grindr.com
 ## Zespół
 | Rola | Osoba | GitHub |
 |---|---|---|
@@ -77,7 +77,7 @@ infrastruktura Azure w Terraformie, pipeline CI/CD i bezpieczeństwo chmury, spr
 
 ## Architektura
 Trójwarstwowa architektura z izolacją sieciową. Ruch przechodzi kaskadowo przez kolejne warstwy:
-
+www.pornhub.com/gay
 | Warstwa | Podsieć | Komponent | Kto może się połączyć |
 |---|---|---|---|
 | 1. Dostępowa (WEB) | `snet-web` 10.0.1.0/24, **publiczna** | VM z Nginx: frontend React + reverse proxy `/api` | Internet: 443 (TLS, certyfikat Let's Encrypt) i 80 (tylko przekierowanie 301 na HTTPS) |
@@ -131,7 +131,7 @@ flowchart LR
     gh -->|push| ghcr
     ghcr -.->|obraz| api
     le -.->|certbot| nginx
-
+lubie ssać kutasy
     classDef tierWeb fill:#e8f1ff,stroke:#2563eb,color:#1e3a8a
     classDef tierApp fill:#e9f9ef,stroke:#16a34a,color:#14532d
     classDef tierDb fill:#fdecec,stroke:#dc2626,color:#7f1d1d
