@@ -10,7 +10,7 @@ Projekt zespołowy „Aplikacja w wybranej chmurze publicznej”, Uniwersytet WS
 
 **Live:** https://clouddesk-qubit.polandcentral.cloudapp.azure.com · stan wdrożenia (wersja, rewizja, region): [`/status`](https://clouddesk-qubit.polandcentral.cloudapp.azure.com/status)
 
-> Status: aplikacja działa w Azure i wdraża się automatycznie po każdym merge do `main` (CI → obraz → Container Apps → vm-web → testy API i E2E na produkcji). Komplet funkcji v1.0.0, w tym pulpit SLA i oś historii zgłoszenia; code freeze w pt. 27.11 o 22:00, potem wersja kandydująca `v1.0.0-rc1`.
+> Status: wersja kandydująca [`v1.0.0-rc1`](https://github.com/qubit-mindless/clouddesk/releases/tag/v1.0.0-rc1) (28.11, po code freeze) działa w Azure. Aplikacja wdraża się automatycznie po każdym merge do `main` (CI → obraz → Container Apps → vm-web → testy API i E2E na produkcji). Poprawki do wydania idą przez gałąź `release/v1.0.0` ([`docs/RELEASE.md`](docs/RELEASE.md)).
 
 ## Spis treści
 - [O projekcie](#o-projekcie)
@@ -52,7 +52,7 @@ zgłaszający rozwiązuje sam z pomocą asystenta AI, a technik dostaje zgłosze
 - czat zgłaszającego z asystentem AI; technik widzi rozmowę do odczytu;
 - publiczna strona `/status`: wersja frontendu i backendu, rewizja, region, stan bazy i asystenta;
 - pulpit SLA dla technika i administratora (`/dashboard`, 7/30/90 dni): zgłoszenia zagrożone i po terminie z odliczaniem, zgodność z SLA liczona z zakończonych, MTTR, trend utworzonych i rozwiązanych, otwarte według priorytetu, obciążenie techników, odpowiedzi asystenta AI;
-- w toku przed v1.0.0: oś historii zgłoszenia (#139).
+- oś historii zgłoszenia: kto, kiedy i co zmienił (status, priorytet, przypisanie, treść).
 
 ## Zespół
 | Rola | Osoba | GitHub |
@@ -461,20 +461,31 @@ Poza CI działają: **CodeQL** (analiza kodu JS/TS, Python i workflowów przy ka
 ```
 clouddesk/
 ├── frontend/          # React + Vite (warstwa prezentacji)
+│   ├── src/               # widoki, komponenty, klient API
+│   ├── dev/fakeApi.ts     # udawane API do pracy bez backendu
+│   └── .env.example       # wzór zmiennych frontendu
 ├── backend/           # FastAPI (warstwa logiki)
-│   └── app/
-│       ├── api/routes/    # kontrolery REST
-│       ├── core/          # konfiguracja ze zmiennych środowiskowych
-│       ├── db/            # połączenie z bazą
-│       ├── models/        # modele ORM
-│       ├── schemas/       # DTO (Pydantic)
-│       ├── repositories/  # wzorzec Repository
-│       └── services/      # logika biznesowa (SLA, asystent AI)
-├── config/            # konfiguracje lokalne: docker-compose (PostgreSQL), nginx
-├── terraform/         # infrastruktura Azure jako kod
-├── docs/              # deklaracja, diagramy, dokumentacja
-└── .github/           # workflows (CI, obraz backendu + Trivy, Claude Code), Dependabot
+│   ├── app/
+│   │   ├── api/routes/    # kontrolery REST
+│   │   ├── core/          # konfiguracja ze zmiennych środowiskowych
+│   │   ├── db/            # połączenie z bazą, seed kont i danych demo
+│   │   ├── models/        # modele ORM
+│   │   ├── schemas/       # DTO (Pydantic)
+│   │   ├── repositories/  # wzorzec Repository
+│   │   └── services/      # logika biznesowa (SLA, asystent AI)
+│   ├── alembic/           # migracje schematu bazy
+│   ├── tests/             # testy pytest
+│   └── .env.example       # wzór zmiennych backendu
+├── tests/             # testy na żywej aplikacji: API (Jest + Supertest), E2E (Playwright); .env.example
+├── config/            # docker-compose (PostgreSQL), Nginx, wdrożenie vm-web; web.env.example
+├── terraform/         # infrastruktura Azure jako kod; terraform.tfvars.example
+├── scripts/           # migracje i kopia bazy uruchamiane w zadaniach Container Apps
+├── docs/              # deklaracja, diagram, kontrakty API, baza (ERD), monitoring, wydanie, scenariusz demo
+└── .github/           # workflows (CI, obraz backendu + Trivy w PR, Deploy, Claude Code), Dependabot
 ```
+
+Pliki `.env`, `*.tfvars`, `node_modules/` i `dist/` są w `.gitignore`; w repozytorium są tylko wzory `*.example`
+bez prawdziwych wartości, a Gitleaks w CI sprawdza każdy commit pod kątem sekretów.
 
 ## Sposób pracy
 - Zadania śledzimy w **GitHub Projects** (kolumny: Todo → In Progress → In Review → Done). Każde zadanie to Issue z przypisaną osobą.
@@ -495,8 +506,9 @@ clouddesk/
 | 7–8 | CI (Gitleaks, Trivy, CodeQL) i CD do Azure (OIDC) | ✅ |
 | 9 | Hardening: NSG, HTTPS, logowanie i role, sekrety w Key Vault, limit prób logowania | ✅ |
 | 10 | FinOps, monitoring, `/health` i `/status`, asystent AI | ✅ |
-| 11–12 | Testy API i E2E, przypadki skrajne, widok zgłaszającego, powiadomienia, pulpit SLA, oś historii, dane demo, code freeze | 🚧 |
-| 13–14 | v1.0.0, dokumentacja końcowa, próba generalna | ⏳ |
+| 11–12 | Testy API i E2E, przypadki skrajne, widok zgłaszającego, powiadomienia, pulpit SLA, oś historii, dane demo, code freeze, `v1.0.0-rc1` | ✅ |
+| 13–14 | Dokumentacja końcowa, clean code, próba generalna | 🚧 |
+| 15 | Finał: prezentacja i live demo (6.12) | ⏳ |
 
 ### Co dalej – v2.0
 Świadomie odłożone po wydaniu v1.0.0 – zadania z etykietą [`v2.0`](https://github.com/qubit-mindless/clouddesk/issues?q=label%3Av2.0):
