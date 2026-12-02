@@ -222,12 +222,12 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 alembic upgrade head              # schemat bazy (model danych: docs/database/ERD.md)
 python -m app.db.seed             # konta demo i przykładowe zgłoszenia
-python -m app.db.seed_demo        # opcjonalnie: ok. 90 zgłoszeń z 30 dni (pulpit SLA, trend, aktywność)
+python -m app.db.seed_demo        # opcjonalnie: 90 zgłoszeń z 30 dni
 uvicorn app.main:app --reload
 
 # 3. Frontend – http://localhost:5173 (drugi terminal, z katalogu clouddesk/)
 cd frontend
-cp .env.example .env.local        # VITE_DEMO_ACCOUNTS=true – przyciski kont demo na ekranie logowania
+cp .env.example .env.local        # VITE_DEMO_ACCOUNTS=true – konta demo
 npm install
 npm run dev
 ```
