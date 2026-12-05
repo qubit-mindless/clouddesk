@@ -21,6 +21,7 @@ erDiagram
         varchar(255) password_hash "tylko skrót hasła"
         varchar(200) full_name
         varchar(20) role "REPORTER | TECHNICIAN | ADMIN, domyślnie REPORTER"
+        boolean is_active "domyślnie true; false = konto zablokowane"
         timestamptz created_at "domyślnie now()"
         timestamptz notifications_seen_at "NULL, powiadomienia przeczytane do tej chwili"
     }
@@ -110,3 +111,4 @@ Login to część e-maila przed `@`. Kształt DTO ustala backend w `app/schemas`
 
 ## Dane testowe
 - `python -m app.db.seed` – konta demo (admin, 2 techników, 8 zgłaszających) i 8 przykładowych zgłoszeń; dodaje zgłoszenia tylko do pustej tabeli.
+- `python -m app.db.seed_demo` – ok. 90 zgłoszeń z ostatnich 30 dni z historią zmian i rozmowami z asystentem (pulpit SLA); nic nie dodaje, gdy w bazie jest już co najmniej 60 zgłoszeń. W Azure: `scripts/azure-migrate.sh --seed-demo`.

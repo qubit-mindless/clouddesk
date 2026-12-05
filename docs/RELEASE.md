@@ -2,6 +2,12 @@
 
 Od code freeze do finału (06.12) nie dodajemy nowych funkcji. Stabilizujemy to, co jest, i wydajemy wersję kandydującą `v1.0.0-rc1`.
 
+## Stan (5.12.2026)
+- **Code freeze** obowiązuje od sob. 28.11, 17:46: PR #201 zsynchronizował `release/v1.0.0` z `main` @ `08616cf` (commit merge `c284f71`).
+  Zaplanowany był na pt. 27.11, 22:00; przesunął się, bo weszły jeszcze poprawki z bug bash (#103), a PR czekał na approve.
+- **Tag `v1.0.0-rc1`** (28.11) wskazuje `08616cf` – wersję z `release/v1.0.0`. Release Notes: [GitHub Releases](https://github.com/qubit-mindless/clouddesk/releases/tag/v1.0.0-rc1) (pre-release).
+- Po freeze do `release/v1.0.0` nie trafiła żadna poprawka, więc nie było PR-a release → `main` (kroki 4–6 niżej czekają na kolejne wydanie).
+
 ## Zasady
 - **Code freeze** zaczyna się, gdy na `main` są logowanie (#14) i asystent AI (#15). Wtedy PM zakłada gałąź `release/v1.0.0` z bieżącego `main`.
 - Po freeze do `release/v1.0.0` wchodzą **tylko poprawki zgłoszonych błędów**. Każda ma issue z etykietą `bug` (lub `critical`), gałąź `fix/issue-N` z `release/v1.0.0` i PR do `release/v1.0.0` z `Fixes #N`.
@@ -12,7 +18,7 @@ Od code freeze do finału (06.12) nie dodajemy nowych funkcji. Stabilizujemy to,
   - testy (Blok 11) i dokumentacja (Blok 13), bo nie są funkcjami.
 
   Takie PR-y zatwierdza PM. PR-y Dependabota czekają do po finale (06.12); wyjątkiem są poprawki bezpieczeństwa i tylko przez `release/v1.0.0`.
-- Po zebraniu poprawek PM otwiera PR `release/v1.0.0` → `main`. Po merge Deploy wdraża zmiany i sprawdza stronę, SHA i `/api/health`, a po #100 uruchamia też testy API i E2E (job `e2e-tests`).
+- Po zebraniu poprawek PM otwiera PR `release/v1.0.0` → `main`. Po merge Deploy wdraża zmiany i sprawdza stronę, SHA i `/api/health`, a potem uruchamia testy API i E2E (job `e2e-tests`).
 
 ```mermaid
 flowchart LR
@@ -27,7 +33,7 @@ flowchart LR
 ## Ochrona `release/**`
 Ruleset repozytorium „Gałęzie wydań” obejmuje każdą gałąź `release/**`. Jest ustawiony **zanim** gałąź powstanie, więc nie ma okna bez ochrony. Zasady:
 - merge tylko przez PR z approve innej osoby; nowy commit unieważnia approve;
-- wymagane checki CI (dokładne nazwy jobów z `ci.yml`): `Sekrety (Gitleaks)`, `Frontend (lint + build)`, `Backend (ruff + pytest)`, `Migracje (PostgreSQL 16)`, `Podatności zależności (Trivy)`. Od tego PR `ci.yml` uruchamia się także dla `release/**`;
+- wymagane checki CI (dokładne nazwy jobów z `ci.yml`): `Sekrety (Gitleaks)`, `Frontend (lint + build)`, `Backend (ruff + pytest)`, `Migracje (PostgreSQL 16)`, `Podatności zależności (Trivy)`. `ci.yml` uruchamia się także dla `release/**`;
 - bez force push i **bez usuwania gałęzi**. Repo ma automatyczne usuwanie gałęzi po merge, a ruleset to blokuje, więc `release/v1.0.0` zostaje na rc2.
 
 ## Kroki PM
@@ -55,7 +61,7 @@ Ruleset repozytorium „Gałęzie wydań” obejmuje każdą gałąź `release/*
 ```markdown
 ## CloudDesk v1.0.0-rc1
 
-Wersja kandydująca po code freeze (Blok 12). Aplikacja: https://clouddesk-qubit.polandcentral.cloudapp.azure.com <!-- https po wdrożeniu #93; wcześniej http:// -->
+Wersja kandydująca po code freeze (Blok 12). Aplikacja: https://clouddesk-qubit.polandcentral.cloudapp.azure.com
 
 ### Funkcje
 - Zgłoszenia IT: lista z filtrami, wyszukiwaniem i paginacją, szczegóły, dodawanie, edycja, usuwanie, historia zmian, SLA wg priorytetu
@@ -67,11 +73,11 @@ Wersja kandydująca po code freeze (Blok 12). Aplikacja: https://clouddesk-qubit
 
 ### Infrastruktura i jakość
 - 3 warstwy w Azure (VNet 10.0.0.0/16), Terraform, HTTPS, baza bez dostępu publicznego, SSH zamknięty
-- CI: Gitleaks, Trivy, CodeQL, lint, testy, migracje; CD przez OIDC ze sprawdzeniem wdrożenia (i testami API/E2E po #100)
+- CI: Gitleaks, Trivy, CodeQL, lint, testy, migracje; CD przez OIDC ze sprawdzeniem wdrożenia i testami API/E2E
 - Monitoring: /health, Log Analytics, dashboard, budżet z alertami 50/80/100%
 
 ### Znane ograniczenia
 - Wspólne hasło kont demo; token ważny 60 min bez możliwości unieważnienia
-- Pierwsze żądanie po przerwie trwa do ~20 s (backend skaluje się do zera)
+- Pierwsze żądanie po przerwie trwa zwykle 10–20 s, wyjątkowo do 60 s (backend skaluje się do zera)
 - …
 ```

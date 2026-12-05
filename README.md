@@ -248,7 +248,7 @@ i znikają po restarcie serwera. Logowanie: te same konta demo z dowolnym niepus
 
 Testy i lint:
 ```bash
-cd backend && pytest && ruff check .
+cd backend && pip install -r requirements-dev.txt && pytest && ruff check .   # pytest i ruff
 cd frontend && npm run lint && npm run build
 ```
 
@@ -274,6 +274,8 @@ Całą infrastrukturę opisuje Terraform w [`terraform/`](terraform/) (szczegó�
   3. **Frontend:** build z SHA commita w stopce, paczka na `vm-web` przez `az vm run-command` w kawałkach (`config/web-run-scripts.sh`,
      bez SSH), sprawdzenie z zewnątrz: HTTP → HTTPS, certyfikat, strona i `/api/health` z wdrożonym SHA.
   4. **Testy API (Jest + Supertest) i E2E (Playwright)** na wdrożonej aplikacji.
+
+  Czas (próba live CI/CD 5.12, PR #210, Deploy #86): od merge do nowego frontendu na produkcji **6 min 14 s**, z testami API i E2E 7 min 24 s.
 
   Ręcznie: [`config/README.md`](config/README.md) (frontend), `scripts/azure-migrate.sh [--seed | --seed-demo]` (migracje, konta demo i przykładowe zgłoszenia; `--seed-demo` dodaje ok. 90 zgłoszeń z 30 dni, tylko gdy w bazie jest mniej niż 60 zgłoszeń).
 - **Sekrety:** hasło bazy generuje Terraform i trzyma w Key Vault; backend czyta `DATABASE_URL` przez tożsamość zarządzaną. W repozytorium nie ma haseł, kluczy ani ID subskrypcji.
@@ -507,7 +509,7 @@ bez prawdziwych wartości, a Gitleaks w CI sprawdza każdy commit pod kątem sek
 | 9 | Hardening: NSG, HTTPS, logowanie i role, sekrety w Key Vault, limit prób logowania | ✅ |
 | 10 | FinOps, monitoring, `/health` i `/status`, asystent AI | ✅ |
 | 11–12 | Testy API i E2E, przypadki skrajne, widok zgłaszającego, powiadomienia, pulpit SLA, oś historii, dane demo, code freeze, `v1.0.0-rc1` | ✅ |
-| 13–14 | Dokumentacja końcowa, clean code, próba generalna | 🚧 |
+| 13–14 | Dokumentacja końcowa, clean code, próba generalna z live CI/CD (5.12) | ✅ |
 | 15 | Finał: prezentacja i live demo (6.12) | ⏳ |
 
 ### Co dalej – v2.0

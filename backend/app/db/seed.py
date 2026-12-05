@@ -1,4 +1,4 @@
-"""Dane testowe do lokalnej bazy (na wzór frontend/src/mocks/tickets.json).
+"""Dane testowe do lokalnej bazy (na wzór frontend/dev/tickets.json).
 
 Uruchomienie z katalogu backend/ po `alembic upgrade head`:
     python -m app.db.seed

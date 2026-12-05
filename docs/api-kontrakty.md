@@ -5,7 +5,7 @@ Uzgodnione kształty JSON dla pakietu #145: według nich Oskar pisze backend, a 
 `frontend/src/api/types.ts`; funkcje klienta: `src/api/stats.ts`, `src/api/health.ts`, `getTicketHistory` w `src/api/tickets.ts`.
 
 Wspólne zasady (jak w istniejących endpointach):
-- JSON w camelCase (w Pythonie `CamelModel` z `app/schemas/ticket.py`), daty w ISO 8601 z UTC.
+- JSON w camelCase (w Pythonie `CamelModel` z `app/schemas/base.py`), daty w ISO 8601 z UTC.
 - Brak lub zły token → 401. Błędy walidacji → 422 w formacie FastAPI (`detail: [{loc, msg, type}]`).
 - Zgłoszenie, którego użytkownik nie może zobaczyć (zgłaszający i cudze zgłoszenie), wygląda jak nieistniejące → 404.
 - Wzorzec route → service → repository → DTO, test pytest dla każdej roli i wiersz w tabeli API w README przy implementacji.
@@ -247,7 +247,7 @@ To jest `UserAdmin` – nigdy ze skrótem hasła.
 - **Log** (INFO, log kontenera): login administratora, operacja i login konta – bez haseł i bez imion i nazwisk.
 
 ## Udawane API
-- Dane demo: zgłoszenia z `src/mocks/tickets.json` przesunięte do „teraz” i 60 zgłoszeń z ostatnich 30 dni z historią
+- Dane demo: zgłoszenia z `dev/tickets.json` przesunięte do „teraz” i 60 zgłoszeń z ostatnich 30 dni z historią
   (`dev/fakeDemo.ts`, stałe ziarno – po restarcie te same). Statystyki liczy `dev/fakeStats.ts` według definicji z tej strony.
 - `PATCH` zapisuje historię zmian, przelicza SLA przy zmianie priorytetu, ustawia/zeruje `resolvedAt` i sprawdza `assignee`
   (tylko technik lub administrator) jak backend. `DELETE` usuwa też historię i rozmowę z asystentem.
