@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { PRIORITY_LABEL, STATUS_LABEL } from '../api/labels'
 import { getMeSummary } from '../api/activity'
 import { errorMessage } from '../api/client'
-import { getTicket, getTickets, MAX_TICKETS, updateTicket, type TicketSlice } from '../api/tickets'
+import { getTickets, MAX_TICKETS, takeTicket, type TicketSlice } from '../api/tickets'
 import type { Ticket, TicketPriority, TicketStatus } from '../api/types'
 import { ErrorState } from '../components/ErrorState'
 import { LiveStatus } from '../components/LiveStatus'
@@ -98,18 +98,10 @@ export function TicketListPage() {
     taking.current = true
     setTakingId(ticket.id)
     try {
-      const fresh = await getTicket(ticket.id)
-      if (fresh.assignee) {
-        toast(`Zgłoszenie #${ticket.id} przejął już ${fresh.assigneeName ?? fresh.assignee}.`, 'error')
-        setTaken((m) => new Map(m).set(fresh.id, fresh))
-      } else {
-        const updated = await updateTicket(ticket.id, {
-          assignee: user.login,
-          ...(fresh.status === 'NEW' ? { status: 'ASSIGNED' as const } : {}),
-        })
-        setTaken((m) => new Map(m).set(updated.id, updated))
-        toast(`Przejęto zgłoszenie #${ticket.id}.`)
-      }
+      const result = await takeTicket(ticket.id, user.login)
+      setTaken((m) => new Map(m).set(result.ticket.id, result.ticket))
+      if (result.taken) toast(`Przejęto zgłoszenie #${ticket.id}.`)
+      else toast(`Zgłoszenie #${ticket.id} przejął już ${result.ticket.assigneeName ?? result.ticket.assignee}.`, 'error')
     } catch (e) {
       toast(errorMessage(e), 'error')
     } finally {

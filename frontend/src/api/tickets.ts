@@ -43,6 +43,18 @@ export function updateTicket(id: number, data: TicketUpdate): Promise<Ticket> {
   return request<Ticket>(`/tickets/${id}`, { method: 'PATCH', body: JSON.stringify(data) })
 }
 
+// „Przejmij” (lista i szczegóły): przypisanie do siebie, nowe → przypisane. Przed zapisem pobieramy świeży stan –
+// zgłoszenia, które w międzyczasie przejął ktoś inny, nie nadpisujemy (`taken: false` i jego aktualna wersja).
+export async function takeTicket(id: number, login: string): Promise<{ ticket: Ticket; taken: boolean }> {
+  const fresh = await getTicket(id)
+  if (fresh.assignee) return { ticket: fresh, taken: false }
+  const ticket = await updateTicket(id, {
+    assignee: login,
+    ...(fresh.status === 'NEW' ? { status: 'ASSIGNED' as const } : {}),
+  })
+  return { ticket, taken: true }
+}
+
 // „Pomogło – zamknij”: zgłaszający sam zamyka własne zgłoszenie po pomocy asystenta AI (RESOLVED, resolution = SELF_AI).
 export function resolveTicket(id: number): Promise<Ticket> {
   return request<Ticket>(`/tickets/${id}/resolve`, { method: 'POST', body: '{}' })
