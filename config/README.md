@@ -5,7 +5,7 @@
 | `docker-compose.yml` | Lokalny PostgreSQL 16 (odpowiednik bazy w Private Subnet B) |
 | `nginx.conf` | Docelowa konfiguracja warstwy WEB: 443 z certyfikatem TLS dla `${WEB_DOMAIN}`, port 80 tylko dla certbota i przekierowania 301 na HTTPS |
 | `nginx-http.conf` | Konfiguracja przejściowa przed pierwszym certyfikatem (nowa VM): strona po HTTP + ścieżka `/.well-known/acme-challenge/` |
-| `nginx-app.conf` | Wspólna część obu: statyczny frontend, nagłówki bezpieczeństwa (w tym HSTS), reverse proxy `/api` do backendu (`${BACKEND_INTERNAL_URL}`). Na VM: `/etc/nginx/snippets/clouddesk-app.conf` |
+| `nginx-app.conf` | Wspólna część obu: statyczny frontend, nagłówki bezpieczeństwa (w tym HSTS i CSP z haszem skryptu inline z `frontend/index.html` – przy zmianie skryptu hasz trzeba przeliczyć, instrukcja w pliku), limity żądań, reverse proxy `/api` do backendu (`${BACKEND_INTERNAL_URL}`). Na VM: `/etc/nginx/snippets/clouddesk-app.conf` |
 | `package-web.sh` | Buduje frontend i pakuje go z szablonami Nginx i `deploy-web.sh` do `build/clouddesk-web.tar.gz` (używa go też job `deploy-web` w CD) |
 | `web-run-scripts.sh` | Używany przez job `deploy-web` w CD: dzieli paczkę na skrypty dla `az vm run-command` (każdy poniżej limitu treści), z kontrolą SHA-256 złożonej paczki na VM |
 | `deploy-web.sh` | Uruchamiany na VM: wgrywa build do `/var/www/clouddesk`, instaluje konfigurację Nginx z adresem backendu i domeną, w razie potrzeby pobiera certyfikat (certbot), `nginx -t`, przeładowanie; przy błędzie przywraca poprzednią wersję |
