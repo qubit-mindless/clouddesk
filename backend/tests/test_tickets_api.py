@@ -110,6 +110,57 @@ def test_patch_priority_recalculates_sla(client):
     assert parse(updated["slaDueAt"]) - parse(updated["createdAt"]) == timedelta(hours=4)
 
 
+@pytest.mark.parametrize("closed_status", ["RESOLVED", "CLOSED"])
+@pytest.mark.parametrize("login", ["admin", "tech.jan"])
+def test_patch_priority_of_resolved_ticket_returns_409(login_as, db, closed_status, login):
+    """Zmiana priorytetu po rozwiązaniu „poprawiłaby” wstecz termin SLA – blokada dla technika i admina."""
+    staff = login_as(login)
+    ticket = create(staff, priority="P2").json()
+    tid = ticket["id"]
+    closed = staff.patch(f"/api/tickets/{tid}", json={"status": closed_status}).json()
+
+    for payload in ({"priority": "P4"}, {"priority": "P4", "status": closed_status}):
+        res = staff.patch(f"/api/tickets/{tid}", json=payload)
+        assert res.status_code == 409
+        assert "Najpierw otwórz je ponownie" in res.json()["detail"]
+
+    after = staff.get(f"/api/tickets/{tid}").json()
+    assert after["priority"] == "P2"
+    assert after["slaDueAt"] == closed["slaDueAt"] == ticket["slaDueAt"]
+    assert after["status"] == closed_status
+    with db() as session:
+        fields = session.scalars(select(TicketHistory.field).where(TicketHistory.ticket_id == tid)).all()
+        assert "priority" not in fields
+
+
+def test_patch_same_priority_or_other_fields_of_resolved_ticket_still_allowed(client):
+    tid = create(client, priority="P2").json()["id"]
+    client.patch(f"/api/tickets/{tid}", json={"status": "RESOLVED"})
+    res = client.patch(f"/api/tickets/{tid}", json={"priority": "P2", "title": "Nowy tytuł zgłoszenia"})
+    assert res.status_code == 200
+    assert res.json()["title"] == "Nowy tytuł zgłoszenia"
+
+
+def test_patch_reopen_and_priority_in_one_request(client):
+    ticket = create(client, priority="P2").json()
+    tid = ticket["id"]
+    client.patch(f"/api/tickets/{tid}", json={"status": "RESOLVED"})
+    res = client.patch(f"/api/tickets/{tid}", json={"status": "IN_PROGRESS", "priority": "P4"})
+    assert res.status_code == 200
+    body = res.json()
+    assert body["status"] == "IN_PROGRESS" and body["priority"] == "P4" and body["resolvedAt"] is None
+    assert parse(body["slaDueAt"]) - parse(body["createdAt"]) == timedelta(days=5)
+
+
+def test_patch_priority_of_open_ticket_unchanged(login_as):
+    tech = login_as("tech.jan")
+    tid = create(tech, priority="P4").json()["id"]
+    tech.patch(f"/api/tickets/{tid}", json={"status": "IN_PROGRESS"})
+    res = tech.patch(f"/api/tickets/{tid}", json={"priority": "P1"})
+    assert res.status_code == 200
+    assert parse(res.json()["slaDueAt"]) - parse(res.json()["createdAt"]) == timedelta(hours=4)
+
+
 @pytest.mark.parametrize(
     ("payload", "field"),
     [

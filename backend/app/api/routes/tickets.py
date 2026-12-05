@@ -81,11 +81,19 @@ def create_ticket(data: TicketCreate, service: Service) -> TicketOut:
     return service.create(data)
 
 
-@router.patch("/{ticket_id}", response_model=TicketOut, responses={**NOT_FOUND, **FORBIDDEN})
+@router.patch(
+    "/{ticket_id}",
+    response_model=TicketOut,
+    responses={
+        **NOT_FOUND,
+        **FORBIDDEN,
+        409: {"description": "Zmiana priorytetu rozwiązanego zgłoszenia bez ponownego otwarcia"},
+    },
+)
 def update_ticket(ticket_id: int, data: TicketUpdate, service: Service) -> TicketOut:
     try:
         return service.update(ticket_id, data)
-    except (NotFoundError, ForbiddenError, FieldValidationError) as exc:
+    except (NotFoundError, ForbiddenError, ConflictError, FieldValidationError) as exc:
         raise _translate(exc) from exc
 
 

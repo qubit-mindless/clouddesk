@@ -443,6 +443,18 @@ export function fakeApi(): Plugin {
               return send(res, 403, { detail: 'Rozwiązanego lub zamkniętego zgłoszenia nie można już zmieniać.' })
             }
           }
+          // Jak backend: priorytet rozwiązanego zgłoszenia (a z nim termin SLA) zmienia się tylko razem z ponownym otwarciem.
+          const nextStatus = ('status' in body ? body.status : ticket.status) as TicketStatus
+          if (
+            CLOSED_STATUSES.includes(ticket.status) &&
+            'priority' in body &&
+            body.priority !== ticket.priority &&
+            CLOSED_STATUSES.includes(nextStatus)
+          ) {
+            return send(res, 409, {
+              detail: 'Zgłoszenie jest rozwiązane – priorytetu i terminu SLA nie zmienia się wstecz. Najpierw otwórz je ponownie.',
+            })
+          }
           if (typeof assignee === 'string') {
             // Jak serwis backendu (po sprawdzeniu uprawnień): tylko istniejący technik lub administrator.
             const user = USERS.find((u) => u.login === assignee)

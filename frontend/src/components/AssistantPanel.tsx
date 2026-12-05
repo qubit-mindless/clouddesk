@@ -12,6 +12,25 @@ import { charCount } from '../utils/text'
 import { Loading } from './Loading'
 
 const MAX_LENGTH = 1000
+// „Nie pomogło” zapamiętane w sessionStorage per zgłoszenie – po odświeżeniu strony pytanie nie wraca.
+// try/catch: w prywatnym oknie albo przy wyłączonej pamięci przeglądarki sessionStorage rzuca wyjątek.
+const handedOverKey = (ticketId: number) => `clouddesk.aiNotHelped.${ticketId}`
+
+function wasHandedOver(ticketId: number): boolean {
+  try {
+    return sessionStorage.getItem(handedOverKey(ticketId)) === '1'
+  } catch {
+    return false
+  }
+}
+
+function rememberHandedOver(ticketId: number): void {
+  try {
+    sessionStorage.setItem(handedOverKey(ticketId), '1')
+  } catch {
+    // Bez pamięci przeglądarki wybór działa do odświeżenia strony (stan Reacta).
+  }
+}
 
 // Z asystentem rozmawia osoba zgłaszająca (pierwsza linia pomocy, zanim albo gdy technik zajmuje się zgłoszeniem).
 // Technik i administrator widzą tę rozmowę tylko do odczytu – wiedzą, co zgłaszający już sprawdził.
@@ -38,6 +57,7 @@ export function AssistantPanel({ ticketId, reporter, autoSuggest = false, onReso
   // „Nie pomogło” chowa pytanie dla tego zgłoszenia; technik i tak dostaje zgłoszenie razem z rozmową.
   const [handedOver, setHandedOver] = useState<number>()
   const suggested = useRef<number>(undefined)
+  const isHandedOver = handedOver === ticketId || wasHandedOver(ticketId)
 
   const conversation = updated?.ticketId === ticketId ? updated.value : loaded
   const error = failure?.ticketId === ticketId ? failure.message : ''
@@ -89,7 +109,7 @@ export function AssistantPanel({ ticketId, reporter, autoSuggest = false, onReso
   }
   const hasAnswer = conversation?.items.some((m) => m.role === 'assistant') ?? false
   // Zamknąć „po pomocy AI” może tylko zgłaszający (technik i admin zamykają przez status – backend daje im 403).
-  const askHelped = user?.role === 'REPORTER' && conversation?.canAsk && hasAnswer && !sending && handedOver !== ticketId
+  const askHelped = user?.role === 'REPORTER' && conversation?.canAsk && hasAnswer && !sending && !isHandedOver
 
   const handleSubmit = (event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -182,13 +202,20 @@ export function AssistantPanel({ ticketId, reporter, autoSuggest = false, onReso
                     <button type="button" className="primary" onClick={() => void resolve()} disabled={resolving} data-testid="assistant-resolve">
                       {resolving ? 'Zamykanie…' : '✓ Pomogło – zamknij zgłoszenie'}
                     </button>
-                    <button type="button" onClick={() => setHandedOver(ticketId)} data-testid="assistant-handover">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        rememberHandedOver(ticketId)
+                        setHandedOver(ticketId)
+                      }}
+                      data-testid="assistant-handover"
+                    >
                       Nie pomogło – czekam na technika
                     </button>
                   </div>
                 </div>
               )}
-              {handedOver === ticketId && (
+              {isHandedOver && (
                 <p className="assistant-info" role="status" data-testid="assistant-handed-over">
                   Technik dostanie zgłoszenie razem z tą rozmową – nie musisz niczego powtarzać.
                 </p>

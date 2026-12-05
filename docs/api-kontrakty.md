@@ -250,4 +250,5 @@ To jest `UserAdmin` – nigdy ze skrótem hasła.
 - Dane demo: zgłoszenia z `dev/tickets.json` przesunięte do „teraz” i 60 zgłoszeń z ostatnich 30 dni z historią
   (`dev/fakeDemo.ts`, stałe ziarno – po restarcie te same). Statystyki liczy `dev/fakeStats.ts` według definicji z tej strony.
 - `PATCH` zapisuje historię zmian, przelicza SLA przy zmianie priorytetu, ustawia/zeruje `resolvedAt` i sprawdza `assignee`
-  (tylko technik lub administrator) jak backend. `DELETE` usuwa też historię i rozmowę z asystentem.
+  (tylko technik lub administrator) jak backend. Zmiana priorytetu zgłoszenia RESOLVED/CLOSED → 409 (termin SLA nie
+  zmienia się wstecz), chyba że ten sam `PATCH` otwiera je ponownie (`status` NEW/ASSIGNED/IN_PROGRESS) – jak backend. `DELETE` usuwa też historię i rozmowę z asystentem.

@@ -412,6 +412,7 @@ select option { color: #141a3c; background: #fff; }
 .field-counter { justify-self: end; font-size: 0.8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .field-counter.over { color: var(--danger); }
 .field-error, .form-error { color: var(--danger); font-size: 0.85rem; }
+.field-hint { margin: 0; color: var(--text-muted); font-size: 0.8rem; }
 .form-error { margin: 8px 0 0; }
 
 .ticket-form { display: grid; gap: 6px; max-width: 640px; margin-top: 16px; }
@@ -611,6 +612,7 @@ select option { color: #141a3c; background: #fff; }
 .priority-card:has(input:checked) { border-color: var(--tidal); box-shadow: inset 0 0 0 1px var(--tidal); }
 .priority-card:has(input:focus-visible) { outline: 2px solid var(--tidal); outline-offset: 2px; }
 .priority-cards[aria-invalid='true'] .priority-card { border-color: var(--danger); }
+.priority-cards:disabled .priority-card { cursor: not-allowed; opacity: 0.6; }
 @media (max-width: 640px) { .priority-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------------------------------------------------------------- asystent: „Pomogło?” */

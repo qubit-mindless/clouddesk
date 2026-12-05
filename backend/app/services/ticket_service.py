@@ -26,6 +26,10 @@ NO_ASSISTANT_ANSWER = (
     "Asystent AI nie odpowiadał jeszcze w tym zgłoszeniu – najpierw zapytaj asystenta. "
     "Gdy asystent jest wyłączony, zgłoszenie zamyka technik."
 )
+PRIORITY_LOCKED_AFTER_RESOLVE = (
+    "Zgłoszenie jest rozwiązane – priorytetu i terminu SLA nie zmienia się wstecz. "
+    "Najpierw otwórz je ponownie."
+)
 
 
 def login_of(user: User | None) -> str | None:
@@ -124,6 +128,15 @@ class TicketService:
         for field in ("title", "description", "priority", "status"):
             if field in changes and changes[field] is None:
                 raise FieldValidationError(field, "Pole nie może być puste.")
+        # Zmiana priorytetu przelicza termin SLA od utworzenia – po rozwiązaniu „poprawiłaby” wstecz
+        # naruszenie SLA w statystykach. Wolno ją zrobić tylko razem z ponownym otwarciem zgłoszenia.
+        if (
+            ticket.status in CLOSED_STATUSES
+            and "priority" in changes
+            and changes["priority"] != ticket.priority
+            and changes.get("status", ticket.status) in CLOSED_STATUSES
+        ):
+            raise ConflictError(PRIORITY_LOCKED_AFTER_RESOLVE)
 
         actor = self.actor
         # Jawny czas zmiany zamiast func.now() w bazie: na PostgreSQL now() to start transakcji, więc zmiana
