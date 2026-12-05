@@ -8,7 +8,7 @@ Projekt zespołowy „Aplikacja w wybranej chmurze publicznej”, Uniwersytet WS
 [![Cloud – Deploy do Azure](https://github.com/qubit-mindless/clouddesk/actions/workflows/deploy.yml/badge.svg)](https://github.com/qubit-mindless/clouddesk/actions/workflows/deploy.yml)
 [![CodeQL](https://github.com/qubit-mindless/clouddesk/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/qubit-mindless/clouddesk/security/code-scanning)
 
-**Live:** https://clouddesk-qubit.polandcentral.cloudapp.azure.com · stan wdrożenia (wersja, rewizja, region): [`/status`](https://clouddesk-qubit.polandcentral.cloudapp.azure.com/status)
+**Live:** https://clouddesk-qubit.polandcentral.cloudapp.azure.com · stan wdrożenia (wersja, rewizja, region) dla administratora: `/status`, publicznie: [`/api/health`](https://clouddesk-qubit.polandcentral.cloudapp.azure.com/api/health)
 
 > Status: wersja kandydująca [`v1.0.0-rc1`](https://github.com/qubit-mindless/clouddesk/releases/tag/v1.0.0-rc1) (28.11, po code freeze) działa w Azure. Aplikacja wdraża się automatycznie po każdym merge do `main` (CI → obraz → Container Apps → vm-web → testy API i E2E na produkcji). Poprawki do wydania idą przez gałąź `release/v1.0.0` ([`docs/RELEASE.md`](docs/RELEASE.md)).
 
@@ -50,7 +50,7 @@ zgłaszający rozwiązuje sam z pomocą asystenta AI, a technik dostaje zgłosze
 - priorytety P1–P4 z terminami SLA i ostrzeżeniem „SLA zagrożone”;
 - powiadomienia w aplikacji (dzwonek): przypisanie, nowe P1, przekroczone SLA, zmiana statusu mojego zgłoszenia;
 - czat zgłaszającego z asystentem AI; technik widzi rozmowę do odczytu;
-- publiczna strona `/status`: wersja frontendu i backendu, rewizja, region, stan bazy i asystenta;
+- strona `/status` dla administratora (link w stopce po zalogowaniu): wersja frontendu i backendu, rewizja, region, stan bazy i asystenta, koszty;
 - pulpit SLA dla technika i administratora (`/dashboard`, 7/30/90 dni): zgłoszenia zagrożone i po terminie z odliczaniem, zgodność z SLA liczona z zakończonych, MTTR, trend utworzonych i rozwiązanych, otwarte według priorytetu, obciążenie techników, odpowiedzi asystenta AI;
 - oś historii zgłoszenia: kto, kiedy i co zmienił (status, priorytet, przypisanie, treść).
 
@@ -359,7 +359,7 @@ Jak trzymamy koszty w ryzach:
 
 `revision` i `replica` ustawia Container Apps, `region` – Terraform (`APP_REGION`); poza Azure są `null`. `assistant` mówi tylko,
 czy asystent jest skonfigurowany (bez wywołania modelu). Celowo nie zwracamy nazwy hosta, domeny środowiska, adresów IP z VNet
-ani niczego z `DATABASE_URL`. Te dane pokazuje publiczna strona **`/status`** (link w stopce): wersje frontendu i backendu
+ani niczego z `DATABASE_URL`. Te dane pokazuje strona **`/status`** – tylko dla administratora (link w stopce po zalogowaniu; inni trafiają na logowanie albo listę zgłoszeń): wersje frontendu i backendu
 z linkami do commitów, warstwy Internet → Nginx → Container Apps → PostgreSQL, czas odpowiedzi mierzony w przeglądarce,
 komunikat o wybudzeniu backendu ze skali 0 (gdy odpowiedź trwa > 5 s) i koszty z sekcji FinOps.
 
