@@ -3,12 +3,12 @@
 15 minut: wstęp → demo aplikacji → CI/CD na żywo → audyt i pytania. Zasada na demo: **nie zmieniamy infrastruktury ani schematu bazy**,
 tylko warstwę prezentacji (jedna mała zmiana w UI przez CI/CD).
 
-## Najważniejsze liczby (zmierzone 23.11)
+## Najważniejsze liczby (próba live CI/CD 5.12: PR #210, Deploy #86)
 | Co | Czas |
 |---|---|
-| Merge do `main` → start Deployu (CI na pushu) | ok. 1 min |
-| Deploy: obraz 0,6 min → backend 1,8 min → frontend 1,8 min → testy API i E2E 0,6 min | 5–6 min |
-| **Merge → nowa wersja frontu na produkcji** | **ok. 5–6 min** |
+| Merge do `main` → start Deployu (CI na pushu) | 1 min 10 s |
+| Deploy: obraz 0,9 min → backend 2,2 min → frontend 1,8 min → testy API i E2E 1,1 min | 6 min 14 s |
+| **Merge → nowa wersja frontu na produkcji** | **6 min 14 s** (z testami: 7 min 24 s) |
 | Wybudzenie backendu ze skali 0 (pierwsze żądanie po przerwie) | zwykle 10–20 s, wyjątkowo do 60 s |
 
 Wniosek: zmianę do CI/CD **scalamy w 1. minucie** (w trakcie wstępu). W części CI/CD (7.–10. min) pokazujemy zakończony przebieg
@@ -17,14 +17,14 @@ i nową wersję na produkcji – bez czekania na scenie.
 ## Przygotowanie
 **Dzień wcześniej**
 - [ ] Dane demo na produkcji (#137), testowe zgłoszenia usunięte („testy”, „Test izolacji bazy” itp.).
-- [ ] PR z wersją pokazową gotowy i zielony, **nie scalony**: `frontend/src/config.ts` → etykieta wersji, np. `v1.0.0-LIVE-DEMO`
-      (tylko warstwa prezentacji). Gałąź `demo/live-ci-cd`.
+- [ ] PR z wersją pokazową gotowy i zielony, **nie scalony**: etykieta wersji w stopce (`frontend/src/App.tsx`, na próbie 5.12 –
+      `v1.0.0-LIVE-DEMO`, PR #210), tylko warstwa prezentacji. Gałąź `demo/live-ci-cd`.
 - [ ] Nagranie planu B (sekcja niżej) – plik na dysku prezentującego i w chmurze.
 - [ ] Hasło kont demo pod ręką (Key Vault `demo-password`, `terraform output demo_password_hint`) – **nie na slajdach**.
 
 **30 minut przed**
 - [ ] Rozgrzać backend: `curl -s https://clouddesk-qubit.polandcentral.cloudapp.azure.com/api/health` (powtarzać co kilka minut do startu).
-- [ ] `/status` – wszystkie warstwy zielone, region `polandcentral`, asystent `ENABLED`.
+- [ ] `/status` (konto `admin@` – strona tylko dla administratora) – wszystkie warstwy zielone, region `polandcentral`, asystent `ENABLED`.
 - [ ] Dane demo na produkcji (~100 zgłoszeń z 30 dni, `scripts/azure-migrate.sh --seed-demo`, wgrane 25.11): lista „Pokazano 50 z …”, pulpit z ruchem w każdym dniu.
 - [ ] Pulpit SLA (`/dashboard`) otwarty w widoku **7 dni**: dane demo obejmują ostatnie 30 dni, więc tylko przy 7 dniach poprzedni okres ma porównywalne dane i strzałki ↑↓ pokazują realny trend (przy 30 dniach „poprzednio” to kilka starych zgłoszeń – strzałki wyjdą mylące).
 - [ ] Okna przeglądarki (osobne profile albo okna prywatne, żeby sesje się nie mieszały):
@@ -47,7 +47,7 @@ i nową wersję na produkcji – bez czekania na scenie.
 | 3:30–4:30 | Adam + Oskar | Asystent AI odpowiada od razu po wysłaniu; „Nie pomogło – czekam na technika” | Azure OpenAI przez tożsamość zarządzaną, bez kluczy; limit 10 odpowiedzi. Oskar: endpointy i role (403/404). |
 | 4:30–6:00 | Adam | **Okno 2 (Jan):** nowe P1 na liście (odświeża się co 20 s), dzwonek „Nowe zgłoszenie P1”, liczniki, „Aktywność na żywo” | Technik widzi rozmowę z AI do odczytu – wie, co już sprawdzono. |
 | 6:00–7:00 | Adam + Oskar | Szczegół zgłoszenia: przypisanie do siebie, status „W toku”, oś historii; filtr i wyszukiwanie; **usunięcie** zgłoszenia testowego; okno 1: Anna widzi „Zajmuje się tym Jan Kowalski” | Pełny CRUD i audyt zmian; zgłaszający widzi tylko swoje (cudze → 404). |
-| 7:00–10:00 | Mateusz | **Okno 3:** zielony przebieg Deploy: obraz + Trivy → migracje → Container Apps → vm-web → testy API i E2E. **Okno 1:** odświeżenie → nowa wersja w stopce i na `/status` (SHA, rewizja) | CI: Gitleaks, Trivy, CodeQL, testy; CD przez OIDC bez haseł; testy na produkcji po każdym wdrożeniu. |
+| 7:00–10:00 | Mateusz | **Okno 3:** zielony przebieg Deploy: obraz + Trivy → migracje → Container Apps → vm-web → testy API i E2E. **Okno 1:** odświeżenie → nowa wersja w stopce (SHA); rewizja na `/status` z konta `admin@` albo w `/api/health` | CI: Gitleaks, Trivy, CodeQL, testy; CD przez OIDC bez haseł; testy na produkcji po każdym wdrożeniu. |
 | 10:00–13:00 | Mateusz + Bartek | **Okno 4:** VNet i 3 podsieci, NSG (`DenyVnetInBound`, SSH zamknięty), PostgreSQL „dostęp publiczny: wyłączony”, Key Vault, Log Analytics (zapytanie o błędy), dashboard, budżet 50/80/100% | Bartek: model danych, migracje, codzienna kopia bazy. |
 | 13:00–15:00 | wszyscy | Pytania | Każdy odpowiada ze swojego obszaru (niżej). |
 
@@ -65,7 +65,7 @@ Opcjonalnie (jeśli jest czas albo pytanie): **panel „Użytkownicy”** (konto
 | Co się psuje | Co robimy |
 |---|---|
 | Brak sieci albo awaria Azure | Nagranie całego scenariusza (niżej); architekturę i audyt pokazujemy na slajdach i w README. |
-| Backend długo się budzi | Mówimy o skalowaniu do zera (świadomy kompromis kosztowy), w tym czasie pokazujemy `/status`. |
+| Backend długo się budzi | Mówimy o skalowaniu do zera (świadomy kompromis kosztowy), w tym czasie pokazujemy `/status` (konto `admin@`). |
 | Asystent AI nie odpowiada (503) | Pokazujemy komunikat błędu jako obsłużony stan i gotową rozmowę w zgłoszeniu z danych demo. |
 | Deploy nie zdążył albo jest czerwony | Pokazujemy ostatni zielony przebieg i raport Playwright; wyjaśniamy, że czerwony test nie cofa wdrożenia. |
 | Coś w UI nie działa na produkcji | Lokalnie z udawanym API: `cd frontend && VITE_FAKE_API=true VITE_DEMO_ACCOUNTS=true npm run dev` – te same ekrany bez backendu. |
