@@ -30,3 +30,7 @@ CloudDesk to chmurowy helpdesk IT zgodny z cyklem życia incydentu ITIL. Pracown
 **Infrastruktura i DevOps:** Terraform (azurerm), GitHub Actions (CI/CD, OIDC), Key Vault, Log Analytics / Application Insights
 
 **Repozytorium GitHub (link):** https://github.com/qubit-mindless/clouddesk
+
+> Deklaracja z Bloku 1 (październik 2026), bez zmian merytorycznych. Stan po wydaniu `v1.0.0-rc1`: załączniki w Azure Blob Storage
+> i powiadomienia e-mail odłożono do v2.0 (powiadomienia działają w aplikacji), a logi i metryki zbiera Log Analytics
+> bez Application Insights – szczegóły w [README](../README.md#co-dalej--v20).
