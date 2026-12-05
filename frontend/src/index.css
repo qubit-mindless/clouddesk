@@ -119,10 +119,10 @@
 body { margin: 0; min-height: 100vh; background: transparent; }
 
 .liquid {
-  --blob-a: rgb(47 157 132 / 0.14);   /* zieleń morska */
-  --blob-b: rgb(90 130 140 / 0.12);   /* stalowy turkus */
-  --blob-c: rgb(140 130 110 / 0.08);   /* ciepła szarość */
-  --blob-d: rgb(50 90 90 / 0.16);    /* głęboka zieleń */
+  --blob-a: rgb(47 157 132 / 0.24);   /* zieleń morska */
+  --blob-b: rgb(90 130 140 / 0.2);   /* stalowy turkus */
+  --blob-c: rgb(140 130 110 / 0.14);   /* ciepła szarość */
+  --blob-d: rgb(50 110 100 / 0.24);    /* głęboka zieleń */
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -140,10 +140,10 @@ body { margin: 0; min-height: 100vh; background: transparent; }
   will-change: transform;
   animation: var(--drift) var(--t) ease-in-out infinite alternate;
 }
-.blob-1 { --c: var(--blob-a); --drift: drift-1; --t: 47s; top: -28vmax; left: -22vmax; }
-.blob-2 { --c: var(--blob-b); --drift: drift-2; --t: 59s; bottom: -34vmax; right: -24vmax; }
-.blob-3 { --c: var(--blob-c); --drift: drift-3; --t: 53s; top: -30vmax; right: -30vmax; width: 60vmax; height: 60vmax; }
-.blob-4 { --c: var(--blob-d); --drift: drift-4; --t: 41s; bottom: -36vmax; left: -18vmax; width: 64vmax; height: 64vmax; }
+.blob-1 { --c: var(--blob-a); --drift: drift-1; --t: 22s; top: -28vmax; left: -22vmax; }
+.blob-2 { --c: var(--blob-b); --drift: drift-2; --t: 28s; bottom: -34vmax; right: -24vmax; }
+.blob-3 { --c: var(--blob-c); --drift: drift-3; --t: 25s; top: -30vmax; right: -30vmax; width: 60vmax; height: 60vmax; }
+.blob-4 { --c: var(--blob-d); --drift: drift-4; --t: 19s; bottom: -36vmax; left: -18vmax; width: 64vmax; height: 64vmax; }
 @keyframes drift-1 { to { transform: translate3d(18vmax, 14vmax, 0) scale(1.15); } }
 @keyframes drift-2 { to { transform: translate3d(-20vmax, -12vmax, 0) scale(0.9); } }
 @keyframes drift-3 { to { transform: translate3d(-14vmax, 22vmax, 0) scale(1.1); } }
@@ -172,10 +172,10 @@ html[data-background='paused'] .blob { animation-play-state: paused; }
 }
 @media (prefers-color-scheme: light) {
   .liquid {
-    --blob-a: rgb(47 157 132 / 0.1);
-    --blob-b: rgb(120 160 170 / 0.1);
-    --blob-c: rgb(210 200 180 / 0.12);
-    --blob-d: rgb(110 150 140 / 0.1);
+    --blob-a: rgb(47 157 132 / 0.18);
+    --blob-b: rgb(120 160 170 / 0.16);
+    --blob-c: rgb(210 200 180 / 0.2);
+    --blob-d: rgb(110 150 140 / 0.16);
   }
   .blob { mix-blend-mode: multiply; }
 }

@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react'
 import { Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router'
 import { AuthProvider } from './auth/AuthProvider'
+import { isAdmin } from './auth/permissions'
 import { RequireAuth } from './auth/RequireAuth'
 import { AppNav } from './components/AppNav'
 import { NotificationBell } from './components/NotificationBell'
@@ -25,6 +27,25 @@ import { UsersPage } from './pages/UsersPage'
 function TicketsHome() {
   const { user } = useAuth()
   return user?.role === 'REPORTER' ? <MyTicketsPage /> : <TicketListPage />
+}
+
+// Stan systemu (wersje, rewizja, region, koszty) widzi tylko administrator.
+function RequireAdmin({ children }: { children: ReactNode }) {
+  const { user } = useAuth()
+  return isAdmin(user) ? children : <Navigate to="/tickets" replace />
+}
+
+function FooterStatusLink() {
+  const { user } = useAuth()
+  if (!isAdmin(user)) return null
+  return (
+    <>
+      {' · '}
+      <Link to="/status" data-testid="footer-status">
+        Stan systemu
+      </Link>
+    </>
+  )
 }
 
 function HeaderActions() {
@@ -67,8 +88,6 @@ export default function App() {
           </header>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
-            {/* Publiczna – stan wdrożenia bez logowania (#140). */}
-            <Route path="/status" element={<StatusPage />} />
             <Route
               element={
                 <RequireAuth>
@@ -84,6 +103,14 @@ export default function App() {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/users" element={<UsersPage />} />
               <Route path="/account" element={<AccountPage />} />
+              <Route
+                path="/status"
+                element={
+                  <RequireAdmin>
+                    <StatusPage />
+                  </RequireAdmin>
+                }
+              />
               <Route path="*" element={<Navigate to="/tickets" replace />} />
             </Route>
           </Routes>
@@ -93,10 +120,7 @@ export default function App() {
               <code data-testid="app-version" title={APP_VERSION}>
                 {APP_VERSION.slice(0, 7)}
               </code>
-              {' · '}
-              <Link to="/status" data-testid="footer-status">
-                Stan systemu
-              </Link>
+              <FooterStatusLink />
             </span>
             <button
               type="button"
