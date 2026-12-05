@@ -3,6 +3,7 @@ import { ApiError, errorMessage, type FieldErrors } from '../api/client'
 import { PRIORITY_LABEL, STATUS_LABEL } from '../api/labels'
 import type { Ticket, TicketPriority, TicketStatus, TicketUpdate } from '../api/types'
 import { charCount } from '../utils/text'
+import { isClosed } from '../utils/ticket'
 
 // Te same reguły co w DTO z #13. Backend sprawdza je ponownie, a jego 422 trafia do tych samych pól.
 const TITLE_MIN = 5
@@ -76,6 +77,8 @@ export function TicketForm({ ticket, canManage = false, submitLabel, onSubmit, o
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  // Jak backend (409): priorytet rozwiązanego zgłoszenia – a z nim termin SLA – zmienia się tylko przy ponownym otwarciu.
+  const priorityLocked = Boolean(ticket && isClosed(ticket) && isClosed(values))
 
   const set = <K extends keyof TicketFormValues>(field: K, value: TicketFormValues[K]) => {
     setValues((v) => ({ ...v, [field]: value }))
@@ -151,7 +154,12 @@ export function TicketForm({ ticket, canManage = false, submitLabel, onSubmit, o
       <fieldset
         className="priority-cards"
         aria-invalid={Boolean(errors.priority)}
-        aria-describedby={errors.priority ? 'ticket-priority-error' : undefined}
+        aria-describedby={
+          [errors.priority ? 'ticket-priority-error' : '', priorityLocked ? 'ticket-priority-locked' : '']
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
+        disabled={priorityLocked}
         data-testid="ticket-form-priority"
       >
         <legend>Jak pilne? *</legend>
@@ -170,6 +178,12 @@ export function TicketForm({ ticket, canManage = false, submitLabel, onSubmit, o
           </label>
         ))}
       </fieldset>
+      {priorityLocked && (
+        <p className="field-hint" id="ticket-priority-locked" data-testid="ticket-form-priority-locked">
+          Zgłoszenie jest rozwiązane – priorytetu i terminu SLA nie zmienia się wstecz. Aby go zmienić, ustaw status
+          otwarty.
+        </p>
+      )}
       {fieldError('priority')}
 
       {ticket && canManage && (
@@ -179,7 +193,12 @@ export function TicketForm({ ticket, canManage = false, submitLabel, onSubmit, o
             {...fieldProps('status')}
             data-testid="ticket-form-status"
             value={values.status}
-            onChange={(e) => set('status', e.target.value as TicketStatus)}
+            onChange={(e) => {
+              const status = e.target.value as TicketStatus
+              set('status', status)
+              // Powrót do statusu zamkniętego cofa wybrany w międzyczasie priorytet (inaczej PATCH → 409).
+              if (ticket && isClosed(ticket) && isClosed({ status })) set('priority', ticket.priority)
+            }}
           >
             {Object.entries(STATUS_LABEL).map(([value, label]) => (
               <option key={value} value={value}>
