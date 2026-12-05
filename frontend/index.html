@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CloudDesk</title>
     <!-- Zatrzymane animowane tło ustawiamy przed pierwszym malowaniem (inaczej mignęłoby i pobrało animację).
-         Klucz jak w src/hooks/useBackgroundAnimation.ts. -->
+         Klucz jak w src/hooks/useBackgroundAnimation.ts.
+         Nagłówek CSP (config/nginx-app.conf) dopuszcza ten skrypt po haszu treści – po każdej zmianie skryptu przelicz hasz (instrukcja tam). -->
     <script>
       try {
         if (localStorage.getItem('clouddesk.backgroundAnimation') === 'paused') document.documentElement.dataset.background = 'paused'

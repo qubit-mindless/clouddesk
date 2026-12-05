@@ -326,8 +326,9 @@ Znane ograniczenie: wyjście do Internetu nie jest zawężone do konkretnych adr
 - **Sekrety w Key Vault:** hasło bazy, `DATABASE_URL` i klucz podpisu tokenów JWT (#106) generuje Terraform i trzyma w Key Vault. Backend czyta je przez tożsamość zarządzaną (rola Key Vault Secrets User). W repozytorium nie ma haseł, kluczy ani adresów środowisk, a Gitleaks pilnuje tego w CI.
 - **Limit prób logowania:** Nginx przepuszcza najwyżej 10 prób `POST /api/auth/login` na minutę z jednego adresu (10 na zapas), ponad limit – 429.
   Liczy po ścieżce znormalizowanej przez Nginx (`$uri`), więc warianty typu `/api/auth/%6Cogin` czy `//api/auth/login` też są liczone.
+  Kosztowne zapisy mają osobne limity: `POST /api/tickets` i `POST /api/tickets/{id}/assistant` (wywołanie Azure OpenAI) – po 20 na minutę z jednego adresu (10 na zapas), ponad limit – 429; odczyty (`GET`) nie są ograniczane.
 - **Konta demo na ekranie logowania** (`VITE_DEMO_ACCOUNTS=true`): przyciski tylko wpisują e-mail – hasło (`demo-password` z Key Vault) trzeba podać.
-- **Nagłówki HTTP:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Strict-Transport-Security`, bez wersji Nginx (`server_tokens off`).
+- **Nagłówki HTTP:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Strict-Transport-Security`, `Content-Security-Policy` (skrypty, style, czcionki i połączenia tylko z własnej domeny, jedyny skrypt inline dopuszczony po haszu, zakaz osadzania w ramce – szczegóły i przeliczanie hasza w `config/nginx-app.conf`), bez wersji Nginx (`server_tokens off`).
 
 ## Monitoring i FinOps
 
