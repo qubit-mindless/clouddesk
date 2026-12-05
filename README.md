@@ -339,7 +339,7 @@ Budżet `budget-clouddesk-monthly` (Terraform: [`terraform/budget.tf`](terraform
 | 100% (35 €) | faktyczny koszt | cały zespół |
 | 100% | **prognoza** – ostrzeżenie, zanim budżet zostanie przekroczony | cały zespół |
 
-Adresy zespołu są w `terraform.tfvars` (poza repozytorium). Koszt w listopadzie 2026 (stan na 24.11): **5,17 €**, prognoza na cały miesiąc: ok. **6,50 €**.
+Adresy zespołu są w `terraform.tfvars` (poza repozytorium). Koszt CloudDesk za cały listopad 2026 (Cost Management, grupy zasobów `rg-clouddesk*`): **6,55 €**, czyli 19% budżetu.
 
 Większość kosztu to publiczny adres IP i sieć, Storage (stan Terraformu, kopie bazy) oraz strefy DNS. VM B1s, PostgreSQL B1ms i Log Analytics mieszczą się w darmowych limitach subskrypcji studenckiej.
 

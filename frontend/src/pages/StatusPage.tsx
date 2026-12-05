@@ -16,7 +16,7 @@ function isColdStart({ health, ms }: Measured) {
 }
 
 // Migawka z README (sekcja „Monitoring i FinOps”) – strona nie odpytuje Azure o koszty; aktualizować razem z README.
-const FINOPS = { month: 'listopad 2026', asOf: '24.11.2026', cost: '5,17 €', forecast: 'ok. 6,50 €', budget: '35 €' }
+const FINOPS = { month: 'listopad 2026', asOf: '30.11.2026 (cały miesiąc)', cost: '6,55 €', budgetUse: '19%', budget: '35 €' }
 
 interface Measured {
   health: Health
@@ -190,8 +190,8 @@ export function StatusPage() {
             <Tile title="Koszty (FinOps)" ok testId="status-finops">
               <dt>Koszt – {FINOPS.month}</dt>
               <dd>{FINOPS.cost}</dd>
-              <dt>Prognoza na cały miesiąc</dt>
-              <dd>{FINOPS.forecast}</dd>
+              <dt>Wykorzystanie budżetu</dt>
+              <dd>{FINOPS.budgetUse}</dd>
               <dt>Budżet</dt>
               <dd>{FINOPS.budget} / mies.</dd>
               <dt>Stan na</dt>
