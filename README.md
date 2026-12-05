@@ -476,12 +476,12 @@ clouddesk/
 │   ├── alembic/           # migracje schematu bazy
 │   ├── tests/             # testy pytest
 │   └── .env.example       # wzór zmiennych backendu
-├── tests/             # testy na żywej aplikacji: API (Jest + Supertest), E2E (Playwright); .env.example
+├── tests/             # testy API i E2E na produkcji; .env.example
 ├── config/            # docker-compose (PostgreSQL), Nginx, wdrożenie vm-web; web.env.example
 ├── terraform/         # infrastruktura Azure jako kod; terraform.tfvars.example
 ├── scripts/           # migracje i kopia bazy uruchamiane w zadaniach Container Apps
-├── docs/              # deklaracja, diagram, kontrakty API, baza (ERD), monitoring, wydanie, scenariusz demo
-└── .github/           # workflows (CI, obraz backendu + Trivy w PR, Deploy, Claude Code), Dependabot
+├── docs/              # diagram, kontrakty API, ERD, monitoring, wydanie, demo
+└── .github/           # CI, Deploy, obraz + Trivy, Claude, Dependabot
 ```
 
 Pliki `.env`, `*.tfvars`, `node_modules/` i `dist/` są w `.gitignore`; w repozytorium są tylko wzory `*.example`
