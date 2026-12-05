@@ -116,7 +116,7 @@ export default function App() {
           </Routes>
           <footer className="app-footer">
             <span>
-              CloudDesk v1.0.0-LIVE-DEMO · wersja{' '}
+              CloudDesk v1.0.0 · wersja{' '}
               <code data-testid="app-version" title={APP_VERSION}>
                 {APP_VERSION.slice(0, 7)}
               </code>
