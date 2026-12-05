@@ -339,7 +339,7 @@ Budżet `budget-clouddesk-monthly` (Terraform: [`terraform/budget.tf`](terraform
 | 100% (35 €) | faktyczny koszt | cały zespół |
 | 100% | **prognoza** – ostrzeżenie, zanim budżet zostanie przekroczony | cały zespół |
 
-Adresy zespołu są w `terraform.tfvars` (poza repozytorium). Koszt w listopadzie 2026 (stan na 24.11): **5,17 €**, prognoza na cały miesiąc: ok. **6,50 €**.
+Adresy zespołu są w `terraform.tfvars` (poza repozytorium). Koszt CloudDesk za cały listopad 2026 (Cost Management, grupy zasobów `rg-clouddesk*`): **6,55 €**, czyli 19% budżetu.
 
 Większość kosztu to publiczny adres IP i sieć, Storage (stan Terraformu, kopie bazy) oraz strefy DNS. VM B1s, PostgreSQL B1ms i Log Analytics mieszczą się w darmowych limitach subskrypcji studenckiej.
 
@@ -476,12 +476,12 @@ clouddesk/
 │   ├── alembic/           # migracje schematu bazy
 │   ├── tests/             # testy pytest
 │   └── .env.example       # wzór zmiennych backendu
-├── tests/             # testy na żywej aplikacji: API (Jest + Supertest), E2E (Playwright); .env.example
+├── tests/             # testy API i E2E na produkcji; .env.example
 ├── config/            # docker-compose (PostgreSQL), Nginx, wdrożenie vm-web; web.env.example
 ├── terraform/         # infrastruktura Azure jako kod; terraform.tfvars.example
 ├── scripts/           # migracje i kopia bazy uruchamiane w zadaniach Container Apps
-├── docs/              # deklaracja, diagram, kontrakty API, baza (ERD), monitoring, wydanie, scenariusz demo
-└── .github/           # workflows (CI, obraz backendu + Trivy w PR, Deploy, Claude Code), Dependabot
+├── docs/              # diagram, kontrakty API, ERD, monitoring, wydanie, demo
+└── .github/           # CI, Deploy, obraz + Trivy, Claude, Dependabot
 ```
 
 Pliki `.env`, `*.tfvars`, `node_modules/` i `dist/` są w `.gitignore`; w repozytorium są tylko wzory `*.example`
